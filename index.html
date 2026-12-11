@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>e-khushi HR</title><meta name="description" content="e-khushi HR: log hours, approvals and 15-day pay for data collection teams.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a calm, exact work tool for paying people by the hour; no decoration, every number traceable.
+   IDEA: a timesheet ledger: each submission is a line that moves from logged, to approved, to paid.
+   PICTURE: the working tool itself; for the owner, a weekly hours chart and capacity bars up top.
+   COLOUR and TYPE: quick-delivery-app feel: sunny yellow top bar, fresh green actions, white rounded tiles on a cool grey ground; red for actions needing attention; Plus Jakarta Sans 700-800.
+   LAYOUT: role bar on top, one column of cards, tables that stack on phones. */
+:root{color-scheme:light dark;--bg:light-dark(#f3f5f9,#0f1317);--sky:#f8cb46;--blue:light-dark(#0c831f,#35c457);--onblue:light-dark(#ffffff,#05200b);--card:light-dark(#ffffff,#1a2027);--ink:light-dark(#1c1c1c,#eef1f4);--mute:light-dark(#666b73,#a3abb5);--line:light-dark(#e8e9ee,#2a313a);--field:light-dark(#f7f8fa,#141a20);--pink:#e8384f;--pinkink:light-dark(#c8243b,#ff7b8c);--ok:light-dark(#0c831f,#4fd16e);--warn:light-dark(#9a6200,#ffc857);--bad:light-dark(#c8243b,#ff7b8c);--soft:light-dark(#edf7ee,#1f2a22);--yel:light-dark(#fff6d6,#2c2712)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Plus Jakarta Sans","Noto Sans Devanagari",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Plus Jakarta Sans","Noto Sans Devanagari",Inter,sans-serif;font-weight:500;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(24px,3vw,32px)}h2{font-size:21px}h3{font-size:17px}
+.top{background:var(--sky);color:var(--ink);border-bottom:1px solid var(--line);padding:14px max(4vw,16px);display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center}
+.brand{font:600 19px "Plus Jakarta Sans",sans-serif;margin-right:auto}.brand span:last-child{color:var(--blue)}
+.roles{display:flex;gap:4px;background:color-mix(in srgb,var(--card) 55%,transparent);padding:4px;border-radius:12px}
+.roles button{background:none;border:0;color:inherit;font:500 15px "Plus Jakarta Sans","Noto Sans Devanagari",sans-serif;padding:8px 14px;border-radius:9px;min-height:40px;cursor:pointer}
+.roles button[aria-pressed=true]{background:var(--blue);color:var(--onblue)}
+.top select{background:transparent;color:inherit;border:1px solid color-mix(in srgb,var(--ink) 25%,transparent);border-radius:9px;padding:8px 10px;font:15px "Plus Jakarta Sans","Noto Sans Devanagari",sans-serif;min-height:40px}
+.top select option{color:#0a2a40;background:#fff}
+.note{font-size:13px;color:var(--mute);padding:8px max(4vw,16px);border-bottom:1px solid var(--line)}
+main{max-width:1240px;margin:0 auto;padding:clamp(18px,3vw,36px) max(4vw,16px) 64px;display:grid;gap:22px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:clamp(16px,2.4vw,26px)}
+.head{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:end;justify-content:space-between;margin-bottom:14px}
+.sub{color:var(--mute);font-size:14px;margin:4px 0 0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.kpi b{display:block;font:500 clamp(24px,3vw,30px)/1.1 "Plus Jakarta Sans",sans-serif;white-space:nowrap}
+.kpi span{font-size:13px;color:var(--mute)}.kpi.hot{border-color:var(--pink)}.kpi.hot b{color:var(--pinkink)}
+form.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px 14px}
+label{display:grid;gap:5px;font-size:13px;color:var(--mute)}label.wide{grid-column:1/-1}
+input,select,textarea{font:16px "Plus Jakarta Sans","Noto Sans Devanagari",sans-serif;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px;width:100%}
+textarea{min-height:64px;resize:vertical}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+.btn{font:600 15px "Plus Jakarta Sans","Noto Sans Devanagari",sans-serif;border-radius:10px;padding:10px 16px;min-height:44px;border:1px solid var(--line);background:var(--soft);color:var(--ink);cursor:pointer;white-space:nowrap;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.btn.pri{background:var(--blue);color:var(--onblue);border-color:var(--blue)}.btn.hot{background:var(--pink);border-color:var(--pink);color:#fff}
+.btn.sm{min-height:36px;padding:6px 12px;font-size:14px}.btn.ghost{background:none}
+.btn:disabled{opacity:.5;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.seg{display:flex;flex-wrap:wrap;gap:4px}.seg button{font:500 14px "Plus Jakarta Sans","Noto Sans Devanagari",sans-serif;border:1px solid var(--line);background:none;color:var(--ink);border-radius:999px;padding:6px 12px;min-height:36px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--blue);color:var(--onblue);border-color:var(--blue)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{font:500 13px "Plus Jakarta Sans","Noto Sans Devanagari",sans-serif;color:var(--mute);text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}
+td{padding:10px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}tfoot td{font-weight:600;border-top:2px solid var(--line)}
+.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.pill{display:inline-block;font:600 12px "Plus Jakarta Sans","Noto Sans Devanagari",sans-serif;padding:3px 9px;border-radius:999px;white-space:nowrap}
+.pending{background:color-mix(in srgb,var(--warn) 18%,transparent);color:var(--warn)}
+.approved{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}
+.rejected{background:color-mix(in srgb,var(--bad) 16%,transparent);color:var(--bad)}
+.paid{background:var(--soft);color:var(--mute)}
+.small{font-size:13px;color:var(--mute)}
+.bar{height:10px;border-radius:99px;background:var(--soft);overflow:hidden;min-width:80px}.bar i{display:block;height:100%;background:var(--blue)}.bar i.over{background:var(--pink)}
+.queue{display:grid;gap:12px}
+.qi{border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:grid;gap:10px;background:var(--field)}
+.qi .meta{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--mute)}
+.qi .act{display:grid;grid-template-columns:110px minmax(0,1fr) auto auto;gap:8px;align-items:end}
+.chart{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:10px;height:230px;align-items:end;padding-top:20px}
+.col{display:flex;flex-direction:column;justify-content:flex-end;height:100%;position:relative}
+.col .v{font:500 13px "Plus Jakarta Sans","Noto Sans Devanagari",sans-serif;text-align:center;white-space:nowrap;margin-bottom:4px}
+.col .a{background:var(--blue);border-radius:6px 6px 0 0}.col .p{background:var(--pink);opacity:.75;border-radius:6px 6px 0 0}.col .p+.a{border-radius:0}
+.col .l{font-size:12px;color:var(--mute);text-align:center;margin-top:6px;white-space:nowrap}
+.legend{display:flex;gap:16px;font-size:13px;color:var(--mute)}.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.mini{width:150px}
+.two{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:22px}
+.empty{color:var(--mute);padding:18px 0;text-align:center}
+.nav{display:flex;gap:6px;overflow-x:auto}.nav a{flex:none;color:var(--ink);font-size:14px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);text-decoration:none;background:var(--card)}
+.modal{position:fixed;inset:0;background:rgba(3,20,28,.55);display:none;place-items:center;padding:16px;z-index:9}
+.modal.on{display:grid}.modal .card{width:min(560px,100%);max-height:90vh;overflow:auto}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:10}
+.toast.on{opacity:1}
+.err{color:var(--bad);font-size:13px;min-height:1em}
+a{color:var(--pinkink)}
+html{scroll-padding-top:20px}.scroll{overflow-x:auto}
+@media(max-width:900px){.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.qi .act{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.qi .act label{grid-column:1/-1}.chart{gap:5px}.col .v{font-size:11px}
+ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}.stack tfoot tr{border:0}}
+.lang{background:none;color:inherit;border:1px solid color-mix(in srgb,var(--ink) 25%,transparent);border-radius:9px;padding:8px 12px;min-height:40px;font:600 15px "Plus Jakarta Sans","Noto Sans Devanagari",sans-serif;cursor:pointer}
+:lang(hi) body{line-height:1.65}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+
+/* quick-commerce skin */
+h1,h2,h3{font-weight:800;letter-spacing:-.01em}h1{font-size:clamp(24px,3.2vw,30px)}
+.top{background:var(--sky);color:#1c1c1c;border:0;box-shadow:0 2px 10px rgba(0,0,0,.08);position:sticky;top:0;z-index:5}
+.brand{font:800 22px "Plus Jakarta Sans",sans-serif;letter-spacing:-.02em;display:flex;flex-direction:column;line-height:1.05}
+.brand small{font:700 13px "Plus Jakarta Sans","Noto Sans Devanagari",sans-serif;opacity:.8;letter-spacing:0}
+.top .roles{background:rgba(0,0,0,.08)}.top .roles button{font-weight:700}
+.top .roles button[aria-pressed=true]{background:#1c1c1c;color:#fff}
+.top select,.lang{border-color:rgba(0,0,0,.25);color:#1c1c1c;font-weight:600;background:rgba(255,255,255,.55)}
+.note{background:var(--card);border:0;font-weight:500}
+.card{border:0;border-radius:18px;box-shadow:0 1px 2px rgba(0,0,0,.05),0 8px 24px rgba(0,0,0,.05)}
+.kpi{border:0;border-radius:16px;box-shadow:0 1px 2px rgba(0,0,0,.05),0 6px 18px rgba(0,0,0,.05);padding:16px 18px}
+.kpi b{font-weight:800}.kpi.hot{background:var(--yel);border:0}.kpi.hot b{color:var(--ink)}
+.kpi.hot::before{content:"";display:block;width:8px;height:8px;border-radius:50%;background:var(--pink);float:right;margin-top:4px}
+.btn{border-radius:12px;font-weight:700}.btn.pri{box-shadow:0 2px 0 rgba(0,0,0,.12)}
+.btn:not(.pri):not(.ghost){background:var(--card);border-color:var(--blue);color:var(--blue)}
+.seg button{font-weight:600}.seg button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:var(--onblue)}
+.nav a{border:0;background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.08);font-weight:700;padding:8px 14px}
+.qi{background:var(--card);border-radius:16px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.pill{border-radius:8px;padding:4px 9px}
+.bar{height:12px}.col .a{border-radius:8px 8px 0 0}
+input,select,textarea{border-radius:12px}
+th{font-weight:700}
+.tabs{display:none}
+.filebtn{cursor:pointer}.okline{color:var(--ok);font-weight:700;margin:10px 0 0}
+.meName{font-weight:700;font-size:14px;opacity:.85}
+.signin{max-width:560px;margin:6vh auto 0;text-align:center;display:grid;gap:16px;justify-items:center;padding:clamp(24px,5vw,44px)}
+.btn.big{min-height:52px;font-size:17px;padding:12px 22px}
+.step{margin:10px 0 0;font-size:16px;color:var(--blue)}
+.check{display:flex;gap:10px;align-items:flex-start;font-size:15px;color:var(--ink)}.check input{width:22px;height:22px;min-height:0;flex:none;margin-top:2px;accent-color:var(--blue)}
+.track{list-style:none;margin:0;padding:0;display:grid;gap:10px}.track li{display:flex;gap:12px;align-items:center;color:var(--mute);font-weight:600}
+.track i{font-style:normal;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--field);border:2px solid var(--line);font-weight:800;flex:none}
+.track li.done{color:var(--ink)}.track li.done i{background:var(--blue);border-color:var(--blue);color:var(--onblue)}.track li.now{color:var(--ink)}.track li.now i{border-color:var(--sky);background:var(--yel)}
+@media(max-width:720px){
+ .top .roles{display:none}.top{gap:10px}.brand{margin-right:auto}
+ .tabs{display:grid;grid-template-columns:repeat(3,1fr);position:fixed;left:0;right:0;bottom:0;background:var(--card);box-shadow:0 -2px 12px rgba(0,0,0,.1);padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:6}
+ .tabs button{background:none;border:0;color:var(--mute);font:700 12px "Plus Jakarta Sans","Noto Sans Devanagari",sans-serif;display:grid;justify-items:center;gap:3px;min-height:52px;padding:6px;border-radius:12px;cursor:pointer}
+ .tabs button svg{width:24px;height:24px}
+ .tabs button[aria-pressed=true]{color:var(--blue);background:var(--soft)}
+ main{padding-bottom:96px}.toast{bottom:84px}}
+
+.hero{max-width:1080px;margin:clamp(8px,3vh,32px) auto 0;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);align-items:center;gap:clamp(8px,3vw,32px);
+ background:linear-gradient(135deg,#1985d2 0%,#2f99e5 100%);color:#fff;border-radius:28px;padding:clamp(24px,5vw,56px);overflow:hidden;box-shadow:0 18px 50px rgba(25,133,210,.28)}
+.hero h1{color:#fff;font-size:clamp(36px,5.6vw,56px);line-height:1.02;margin:14px 0 12px}
+.hero-sub{font-size:clamp(16px,1.6vw,18px);margin:0 0 18px;opacity:.95;max-width:34em}
+.pill-y{display:inline-block;background:#f8cb46;color:#1c1c1c;font-weight:800;font-size:13px;padding:6px 12px;border-radius:999px}
+.steps{list-style:none;margin:0 0 22px;padding:0;display:grid;gap:10px}
+.steps li{display:flex;align-items:center;gap:12px;font-weight:600}
+.steps i{font-style:normal;flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.2);border:2px solid rgba(255,255,255,.55);font-weight:800}
+.gbtn{background:#fff;color:#1c1c1c;border:0;box-shadow:0 6px 18px rgba(0,0,0,.18)}.gbtn:hover{transform:translateY(-1px)}
+.hero-note{font-size:13px;opacity:.85;margin:14px 0 0;max-width:34em}
+.hero-art img{display:block;width:100%;height:auto;animation:floaty 5s ease-in-out infinite}
+@keyframes floaty{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-10px) rotate(-1.5deg)}}
+@media(prefers-reduced-motion:reduce){.hero-art img{animation:none}.gbtn:hover{transform:none}}
+@media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr);text-align:left}.hero-art{order:-1;max-width:320px;margin:-8px auto -12px}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;const t=c.closest('table');c.dataset.l=(t.tHead&&t.tHead.rows[0].cells[i]?.textContent)||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
+
+<header class="top">
+  <div class="brand"><span><span data-t="brand">e-khushi HR</span><span>.</span></span><small id="chip"></small></div>
+  <span class="meName" id="me"></span>
+  <button class="lang" id="lang" type="button" lang="hi">हिंदी</button>
+  <button class="lang" id="out" type="button" hidden data-t="signout">Sign out</button>
+</header>
+<div class="note" id="note" hidden></div>
+<main id="app"><div class="card empty" data-t="loading">Loading…</div></main>
+<div class="modal" id="modal"><div class="card" role="dialog" aria-modal="true" aria-labelledby="mt">
+  <div class="head"><h2 id="mt"></h2><button class="btn ghost sm" data-close data-t="close">Close</button></div>
+  <form class="grid" id="pform">
+    <label class="wide"><span data-t="m_name"></span><input name="name" required maxlength="80"></label>
+    <label class="wide"><span data-t="f_email_req"></span><input name="email" type="email" maxlength="80" autocapitalize="off"></label>
+    <label><span data-t="m_role"></span><select name="role"><option value="staff" data-t="r_staff"></option><option value="manager" data-t="r_manager"></option></select></label>
+    <label><span data-t="m_manager"></span><select name="managerId"></select></label>
+    <label><span data-t="m_rate"></span><input name="rate" type="number" min="0" step="0.01" inputmode="decimal"></label>
+    <label><span data-t="m_cap"></span><input name="capacity" type="number" min="0" max="80" step="0.5"></label>
+    <label class="upiRow"><span data-t="m_upi"></span><input name="upi" maxlength="60" autocapitalize="off"></label>
+    <label><span data-t="m_status"></span><select name="active"><option value="1" data-t="active"></option><option value="0" data-t="inactive_p"></option></select></label>
+    <div class="err wide" id="perr"></div>
+    <div class="row wide"><button class="btn pri" type="submit" data-t="btn_save"></button><button class="btn ghost" type="button" data-close data-t="btn_cancel"></button></div>
+  </form>
+</div></div>
+<div class="modal" id="vmodal"><div class="card" role="dialog" aria-modal="true" aria-labelledby="vt" style="width:min(860px,100%)">
+  <div class="head"><h2 id="vt"></h2><button class="btn ghost sm" data-vclose data-t="close">Close</button></div>
+  <video id="vplayer" controls playsinline preload="metadata" style="width:100%;max-height:70vh;border-radius:12px;background:#000"></video>
+  <p class="small"><a id="vopen" href="#" target="_blank" rel="noopener">↗</a></p>
+</div></div>
+<div class="toast" id="toast" role="status"></div>
+<script src="vendor/supabase-2.119.2.js"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body></html>
